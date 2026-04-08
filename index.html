@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Internet Crime Reporting — 2025 IC3 Data</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;1,400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #071C2C;
+    --blue: #1F64F6;
+    --deep-blue: #084A9B;
+    --slate: #B9CEE1;
+    --lime: #CCF168;
+    --white: #ffffff;
+    --off-white: #F4F6F9;
+    --gray-100: #EEF0F4;
+    --gray-200: #DDE1E9;
+    --gray-500: #6B7280;
+    --gray-800: #1F2937;
+    --text: #0F172A;
+    --text-muted: #6B7280;
+    --border: rgba(0,0,0,0.1);
+  }
+
+  body {
+    font-family: 'Avenir Next', 'Avenir', 'Nunito Sans', -apple-system, sans-serif;
+    background: var(--off-white);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 2rem 1rem;
+  }
+
+  .container { max-width: 960px; margin: 0 auto; }
+
+  /* HERO */
+  .hero {
+    background: var(--navy);
+    color: #fff;
+    padding: 2.5rem 2rem 2rem;
+    border-radius: 16px;
+    margin-bottom: 1.5rem;
+    border-top: 4px solid var(--blue);
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 0.5rem;
+  }
+  .hero-title {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 32px;
+    font-weight: 400;
+    color: #fff;
+    margin-bottom: 0.25rem;
+    line-height: 1.2;
+  }
+  .hero-sub { font-size: 13px; color: var(--slate); margin-bottom: 1.75rem; }
+  .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .hstat {
+    background: rgba(31,100,246,0.15);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+    border: 1px solid rgba(31,100,246,0.35);
+  }
+  .hstat-val {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 24px;
+    font-weight: 400;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .hstat-lbl { font-size: 11px; color: var(--slate); line-height: 1.4; }
+  .hstat-delta { font-size: 10px; color: var(--blue); margin-top: 4px; font-weight: 600; }
+
+  /* COMBINED ALERT + CHAINABUSE STRIP */
+  .action-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(31,100,246,0.3);
+  }
+  .action-left {
+    background: var(--blue);
+    padding: 1.5rem 1.75rem;
+  }
+  .action-right {
+    background: var(--navy);
+    padding: 1.5rem 1.75rem;
+    border-left: 1px solid rgba(255,255,255,0.08);
+  }
+  .action-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  .action-left .action-eyebrow { color: rgba(255,255,255,0.7); }
+  .action-right .action-eyebrow { color: var(--lime); }
+  .action-headline {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: #fff;
+    line-height: 1.25;
+    margin-bottom: 0.6rem;
+  }
+  .action-body {
+    font-size: 12px;
+    line-height: 1.65;
+    margin-bottom: 1rem;
+  }
+  .action-left .action-body { color: rgba(255,255,255,0.82); }
+  .action-right .action-body { color: var(--slate); }
+  .action-body strong { font-weight: 600; color: #fff; }
+  .action-steps { display: flex; flex-direction: column; gap: 6px; margin-bottom: 1rem; }
+  .action-step { display: flex; gap: 8px; align-items: flex-start; }
+  .action-step-num {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--lime);
+    background: rgba(204,241,104,0.15);
+    border-radius: 4px;
+    padding: 2px 6px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .action-left .action-step-num { color: var(--navy); background: rgba(255,255,255,0.25); }
+  .action-step-text { font-size: 11px; color: rgba(255,255,255,0.8); line-height: 1.5; }
+  .action-step-text strong { font-weight: 600; color: #fff; }
+  .action-right .action-step-text { color: var(--slate); }
+  .action-btns { display: flex; flex-direction: column; gap: 6px; }
+  .action-btn {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 7px;
+    text-align: center;
+  }
+  .action-btn-white { background: #fff; color: var(--blue); }
+  .action-btn-lime { background: var(--lime); color: var(--navy); }
+  .action-btn-ghost { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.85); border: 1px solid rgba(255,255,255,0.15); font-weight: 500; }
+
+  /* CARDS */
+  .card {
+    background: #fff;
+    border: 1px solid var(--gray-200);
+    border-radius: 14px;
+    padding: 1.5rem;
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--blue);
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .full-card {
+    background: #fff;
+    border: 1px solid var(--gray-200);
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .section-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+
+  /* TABS */
+  .tab-row { display: flex; gap: 6px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .tab {
+    padding: 5px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--gray-200);
+    color: var(--text-muted);
+    background: transparent;
+    transition: all 0.15s;
+  }
+  .tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  /* BARS */
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .bar-label { font-size: 12px; color: var(--text); min-width: 160px; }
+  .bar-track { flex: 1; background: var(--gray-100); border-radius: 4px; height: 8px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+  .bar-val { font-size: 11px; color: var(--text-muted); min-width: 60px; text-align: right; }
+
+  /* SCAM TYPES — FLIP CARDS */
+  .scam-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .flip-card { height: 260px; perspective: 900px; cursor: pointer; }
+  .flip-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4,0.2,0.2,1);
+    border-radius: 12px;
+  }
+  .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+  .flip-front, .flip-back {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .flip-front {
+    background: #fff;
+    border: 1px solid var(--gray-200);
+  }
+  .flip-card:hover .flip-front { border-color: var(--blue); box-shadow: 0 2px 14px rgba(31,100,246,0.1); }
+  .flip-back {
+    background: var(--navy);
+    border: 1px solid rgba(204,241,104,0.25);
+    transform: rotateY(180deg);
+  }
+  .flip-hint {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: auto;
+    padding-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .flip-hint-arrow { font-size: 11px; color: var(--blue); }
+  .scam-card-icon { font-size: 18px; margin-bottom: 6px; flex-shrink: 0; }
+  .scam-card-name { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 2px; flex-shrink: 0; }
+  .scam-card-loss { font-size: 11px; color: var(--blue); margin-bottom: 5px; font-weight: 500; flex-shrink: 0; }
+  .scam-card-desc { font-size: 10.5px; color: var(--text-muted); line-height: 1.55; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
+  .back-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--lime);
+    margin-bottom: 7px;
+    flex-shrink: 0;
+  }
+  .back-items { display: flex; flex-direction: column; gap: 4px; flex: 1; overflow: hidden; }
+  .back-item {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    font-size: 10px;
+    color: var(--slate);
+    line-height: 1.45;
+    flex-shrink: 0;
+  }
+  .back-item-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--lime);
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+  .back-close {
+    font-size: 9px;
+    color: rgba(204,241,104,0.55);
+    margin-top: auto;
+    padding-top: 6px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* AGE */
+  .age-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-bottom: 12px; }
+  .age-cell {
+    background: var(--gray-100);
+    border-radius: 8px;
+    padding: 0.65rem 0.4rem;
+    text-align: center;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .age-cell:hover { border-color: var(--blue); }
+  .age-cell.active-age { border-color: var(--blue); background: rgba(31,100,246,0.07); }
+  .age-cell-label { font-size: 10px; color: var(--text-muted); margin-bottom: 3px; }
+  .age-cell-val { font-size: 13px; font-weight: 600; color: var(--text); }
+  .age-cell-loss { font-size: 9px; color: var(--text-muted); margin-top: 2px; }
+  .info-panel {
+    background: rgba(31,100,246,0.05);
+    border: 1px solid rgba(31,100,246,0.18);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+  .info-panel-title { font-size: 13px; font-weight: 600; color: var(--blue); margin-bottom: 5px; }
+  .info-panel-text { font-size: 12px; color: var(--text-muted); line-height: 1.7; }
+
+  /* REPORT FLOW */
+  .report-flow { display: flex; align-items: stretch; margin: 1.25rem 0; gap: 0; }
+  .flow-step {
+    flex: 1;
+    background: var(--gray-100);
+    padding: 1rem 0.85rem;
+    text-align: center;
+  }
+  .flow-step:first-child { border-radius: 10px 0 0 10px; }
+  .flow-step:last-child { border-radius: 0 10px 10px 0; }
+  .flow-step-num { font-size: 10px; color: var(--blue); font-weight: 700; margin-bottom: 5px; }
+  .flow-step-text { font-size: 11px; color: var(--text); line-height: 1.5; }
+  .flow-step-text strong { font-weight: 600; }
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 18px;
+    padding: 0 3px;
+    background: var(--gray-100);
+    flex-shrink: 0;
+    align-self: stretch;
+  }
+
+  /* STATS ROW */
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .mini-stat {
+    background: var(--gray-100);
+    border-radius: 10px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .mini-stat-val {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 22px;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .mini-stat-lbl { font-size: 11px; color: var(--text-muted); }
+  .accent { color: var(--blue); }
+
+  /* PROTECT */
+  .protect-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .protect-item { border-left: 3px solid var(--lime); padding-left: 12px; }
+  .protect-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .protect-text { font-size: 12px; color: var(--text-muted); line-height: 1.65; }
+
+  /* DUAL CTA */
+  .dual-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+  .cta-box { border-radius: 12px; padding: 1.5rem; text-align: center; }
+  .cta-box.ic3 { background: var(--blue); }
+  .cta-box.ca { background: var(--navy); border: 1px solid rgba(204,241,104,0.3); }
+  .cta-box-label { font-size: 10px; opacity: 0.65; color: #fff; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .cta-box-title { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 6px; }
+  .cta-box-desc { font-size: 12px; color: rgba(255,255,255,0.72); margin-bottom: 14px; line-height: 1.6; }
+  .cta-link {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 8px 18px;
+    border-radius: 7px;
+  }
+  .ic3 .cta-link { background: rgba(255,255,255,0.18); color: #fff; }
+  .ca .cta-link { background: var(--lime); color: var(--navy); }
+
+  /* INLINE NOTE */
+  .inline-note {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: rgba(31,100,246,0.05);
+    border: 1px solid rgba(31,100,246,0.15);
+    border-radius: 7px;
+    padding: 8px 12px;
+    margin-top: 10px;
+    line-height: 1.65;
+  }
+  .inline-note a { color: var(--blue); }
+  .inline-note strong { font-weight: 600; }
+
+  .elder-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    background: rgba(204,241,104,0.08);
+    border: 1px solid rgba(204,241,104,0.25);
+    border-radius: 7px;
+    padding: 10px 12px;
+    margin-top: 12px;
+  }
+  .elder-note strong { font-weight: 600; }
+
+  .source {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 1rem 0 0;
+    line-height: 1.7;
+  }
+
+  @media (max-width: 680px) {
+    .hero-stats { grid-template-columns: repeat(2, 1fr); }
+    .section-grid, .dual-cta, .action-strip { grid-template-columns: 1fr; }
+    .action-strip { display: flex; flex-direction: column; }
+    .action-right { border-left: none; border-top: 1px solid rgba(255,255,255,0.08); }
+    .ca-steps, .warn-steps { grid-template-columns: 1fr; }
+    .age-grid { grid-template-columns: repeat(3, 1fr); }
+    .trio { grid-template-columns: 1fr 1fr; }
+    .report-flow { flex-direction: column; }
+    .flow-step:first-child { border-radius: 10px 10px 0 0; }
+    .flow-step:last-child { border-radius: 0 0 10px 10px; }
+    .flow-arrow { transform: rotate(90deg); padding: 2px 0; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">FBI · Internet Crime Complaint Center · 2025 Annual Report</div>
+    <div class="hero-title">Internet Crime Reporting</div>
+    <div class="hero-sub">Data from the FBI's IC3 Annual Report, presented for public awareness</div>
+    <div class="hero-stats">
+      <div class="hstat">
+        <div class="hstat-val">1M+</div>
+        <div class="hstat-lbl">Complaints filed in 2025</div>
+        <div class="hstat-delta">First time ever</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val">$20.9B</div>
+        <div class="hstat-lbl">Total reported losses</div>
+        <div class="hstat-delta">+26% from 2024</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val">$11.4B</div>
+        <div class="hstat-lbl">Crypto-related losses</div>
+        <div class="hstat-delta">55% of all losses</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val">58%</div>
+        <div class="hstat-lbl">Funds recovered when reported fast</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTION STRIP: IF YOU'VE BEEN SCAMMED + CHAINABUSE -->
+  <div class="action-strip">
+    <div class="action-left">
+      <div class="action-eyebrow">⚠ Been scammed? Act now</div>
+      <div class="action-headline">Time is critical for fund recovery.</div>
+      <div class="action-body">The FBI froze <strong>$679M</strong> in 2025 — only for victims who reported fast. Every hour matters.</div>
+      <div class="action-steps">
+        <div class="action-step">
+          <div class="action-step-num">1</div>
+          <div class="action-step-text"><strong>Call your bank or exchange</strong> — request a freeze on any transfers immediately</div>
+        </div>
+        <div class="action-step">
+          <div class="action-step-num">2</div>
+          <div class="action-step-text"><strong>File at ic3.gov</strong> — FBI's official center, reviews all reports for recovery eligibility</div>
+        </div>
+        <div class="action-step">
+          <div class="action-step-num">3</div>
+          <div class="action-step-text"><strong>Report at chainabuse.com</strong> — links your case to others, alerts industry partners</div>
+        </div>
+      </div>
+      <div class="action-btns">
+        <a href="https://www.ic3.gov" target="_blank" class="action-btn action-btn-white">Report to FBI at ic3.gov →</a>
+      </div>
+    </div>
+    <div class="action-right">
+      <div class="action-eyebrow">Powered by TRM Labs</div>
+      <div class="action-headline">Chainabuse — free crypto crime reporting</div>
+      <div class="action-body">The world's largest multi-chain scam reporting platform. Free for anyone. Reports link cases across victims and alert law enforcement in real time.</div>
+      <div class="action-steps">
+        <div class="action-step">
+          <div class="action-step-num">1</div>
+          <div class="action-step-text">Submit the scammer's wallet, website, or social media account</div>
+        </div>
+        <div class="action-step">
+          <div class="action-step-num">2</div>
+          <div class="action-step-text">Opt in for free personalized advice on your case</div>
+        </div>
+        <div class="action-step">
+          <div class="action-step-num">3</div>
+          <div class="action-step-text">Your report becomes searchable — protecting future victims</div>
+        </div>
+      </div>
+      <div class="action-btns">
+        <a href="https://chainabuse.com" target="_blank" class="action-btn action-btn-lime">Report a scam at chainabuse.com →</a>
+        <a href="https://chainabuse.com" target="_blank" class="action-btn action-btn-ghost">Check a wallet address</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCAM TYPES -->
+  <div class="full-card">
+    <div class="card-title">Crypto scam types — what they are &amp; how to report them</div>
+    <div class="scam-grid" id="scam-grid"></div>
+  </div>
+
+  <!-- TOP CRIME TYPES -->
+  <div class="full-card">
+    <div class="card-title">Top scams by impact — 2025</div>
+    <div class="tab-row">
+      <button class="tab active" onclick="showCrimes('loss', this)">By money lost</button>
+      <button class="tab" onclick="showCrimes('count', this)">By number of victims</button>
+    </div>
+    <div id="crime-bars"></div>
+  </div>
+
+  <!-- AGE + CRYPTO CHART -->
+  <div class="section-grid">
+    <div class="card">
+      <div class="card-title">Who is targeted — losses by age group</div>
+      <div class="age-grid" id="age-grid"></div>
+      <div class="info-panel">
+        <div class="info-panel-title" id="age-info-title">Tap an age group to learn more</div>
+        <div class="info-panel-text" id="age-info-text">Seniors 60+ lost $7.75 billion — more than all other age groups combined. They are the primary target for investment fraud, tech support scams, and romance scams.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Crypto losses by age group — 2025</div>
+      <div style="position:relative;width:100%;height:220px;">
+        <canvas id="cryptoAgeChart" role="img" aria-label="Bar chart showing crypto losses by age group">Under 20: $27M, 20-29: $289M, 30-39: $862M, 40-49: $1.55B, 50-59: $2.14B, 60+: $4.43B.</canvas>
+      </div>
+      <div class="inline-note">
+        <strong>Before sending any crypto</strong> — check the wallet address at <a href="https://chainabuse.com" target="_blank">chainabuse.com</a> to see if it's been flagged by other victims.
+      </div>
+    </div>
+  </div>
+
+  <!-- ELDER FRAUD -->
+  <div class="full-card">
+    <div class="card-title">Elder fraud — Americans 60+ hardest hit</div>
+    <div class="trio">
+      <div class="mini-stat">
+        <div class="mini-stat-val accent">$7.75B</div>
+        <div class="mini-stat-lbl">Lost by 60+ in 2025 (+59%)</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val">201,266</div>
+        <div class="mini-stat-lbl">Complaints from 60+ (+37%)</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val accent">$38,500</div>
+        <div class="mini-stat-lbl">Average loss per senior victim</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:7px;">
+      <div class="bar-row"><div class="bar-label">Investment / crypto scams</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1F64F6;"></div></div><div class="bar-val">$3.52B</div></div>
+      <div class="bar-row"><div class="bar-label">Tech support scams</div><div class="bar-track"><div class="bar-fill" style="width:30%;background:#084A9B;"></div></div><div class="bar-val">$1.04B</div></div>
+      <div class="bar-row"><div class="bar-label">Romance / confidence fraud</div><div class="bar-track"><div class="bar-fill" style="width:17%;background:#2E7DFF;"></div></div><div class="bar-val">$584M</div></div>
+      <div class="bar-row"><div class="bar-label">Business email compromise</div><div class="bar-track"><div class="bar-fill" style="width:16%;background:#4F96FF;"></div></div><div class="bar-val">$568M</div></div>
+      <div class="bar-row"><div class="bar-label">Gov't impersonation</div><div class="bar-track"><div class="bar-fill" style="width:12%;background:#7AB0FF;"></div></div><div class="bar-val">$413M</div></div>
+    </div>
+    <div class="elder-note">
+      <strong>12,444 people</strong> over 60 each lost more than $100,000. The FBI's Operation Level Up in 2025 notified 3,780 crypto fraud victims — 78% were unaware they were being scammed. 38 were referred for suicide intervention. If you or someone you know has been targeted, <a href="https://chainabuse.com" target="_blank" style="color:#071C2C;font-weight:600;">report at Chainabuse</a> and call the NCOA Elder Fraud Hotline: <strong>1-833-FRAUD-11</strong>.
+    </div>
+  </div>
+
+  <!-- PROTECT YOURSELF -->
+  <div class="full-card">
+    <div class="card-title">Protect yourself — warning signs of a scam</div>
+    <div class="protect-grid">
+      <div class="protect-item">
+        <div class="protect-title">Unsolicited contact</div>
+        <div class="protect-text">Be suspicious of unexpected calls, texts, or messages — even if they appear to come from government agencies, banks, or loved ones. Scammers spoof real numbers and names.</div>
+      </div>
+      <div class="protect-item">
+        <div class="protect-title">Urgency and pressure</div>
+        <div class="protect-text">Scammers create panic — "act now or lose your account." Legitimate organizations never pressure you to make immediate financial decisions.</div>
+      </div>
+      <div class="protect-item">
+        <div class="protect-title">Unusual payment methods</div>
+        <div class="protect-text">Gift cards, crypto ATMs, wire transfers to new accounts, or gold couriers are almost always scams. No legitimate agency demands payment this way.</div>
+      </div>
+      <div class="protect-item">
+        <div class="protect-title">Too-good investment returns</div>
+        <div class="protect-text">Guaranteed returns or unusually high profits are fraudulent. Real investments carry real risk. "Investment platforms" showing growing profits are often fake dashboards.</div>
+      </div>
+      <div class="protect-item">
+        <div class="protect-title">Online romance + money</div>
+        <div class="protect-text">If someone online professes deep feelings quickly, can never meet in person, and eventually asks you to invest in crypto — it is a scam. Always.</div>
+      </div>
+      <div class="protect-item">
+        <div class="protect-title">Recovery scam follow-up</div>
+        <div class="protect-text">Already lost money? Scammers also pose as recovery firms charging upfront fees. Only use free official channels: ic3.gov and chainabuse.com — both are always free.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DUAL CTA -->
+  <div class="dual-cta">
+    <div class="cta-box ic3">
+      <div class="cta-box-label">FBI · All internet crime</div>
+      <div class="cta-box-title">Report to the IC3</div>
+      <div class="cta-box-desc">The FBI's official reporting center for all internet crime. Your report may qualify you for fund recovery assistance.</div>
+      <a href="https://www.ic3.gov" target="_blank" class="cta-link">ic3.gov →</a>
+    </div>
+    <div class="cta-box ca">
+      <div class="cta-box-label">TRM Labs · Crypto scams</div>
+      <div class="cta-box-title">Report to Chainabuse</div>
+      <div class="cta-box-desc">Free, multi-chain crypto scam reporting. Links your case to others, alerts law enforcement worldwide, and lets you check wallet addresses before you send.</div>
+      <a href="https://chainabuse.com" target="_blank" class="cta-link">chainabuse.com →</a>
+    </div>
+  </div>
+
+  <div class="source">
+    Source: FBI Internet Crime Complaint Center (IC3) 2025 Annual Report · Chainabuse, operated by TRM Labs<br>
+    Data reflects complaints received January–December 2025. Losses are self-reported by complainants.<br>
+    This dashboard is for public awareness only. Always use free official reporting channels.
+  </div>
+
+</div><!-- /container -->
+
+<script>
+const scamTypes = [
+  {
+    icon: '💸', name: 'Investment / pig butchering', loss: '$7.23B',
+    desc: 'Fake crypto platforms show growing profits — until you try to withdraw. Often starts via dating apps or social media.',
+    reportItems: [
+      'Wallet address(es) you sent funds to',
+      'URL of the fake investment platform',
+      'Social media profile that contacted you',
+      'Amount lost and date of transfer',
+      'Screenshots of the fake profit dashboard'
+    ]
+  },
+  {
+    icon: '💔', name: 'Romance + crypto investment', loss: '$395M',
+    desc: 'Scammer builds an online relationship, then introduces a "great investment opportunity." Your money and the person vanish.',
+    reportItems: [
+      'Scammer\'s wallet address(es)',
+      'Dating app profile name or URL',
+      'Messaging platform username used',
+      'Investment platform URL',
+      'Total amount sent and dates'
+    ]
+  },
+  {
+    icon: '🏛️', name: "Gov't / agency impersonation", loss: '$281M',
+    desc: 'Someone claims to be the IRS, FBI, or SSA — says your funds must be moved to crypto "for safekeeping."',
+    reportItems: [
+      'Crypto wallet address you sent to',
+      'Phone number or email they used',
+      'Agency they claimed to represent',
+      'Any website or document links sent',
+      'Amount lost and payment method'
+    ]
+  },
+  {
+    icon: '💻', name: 'Tech support scams', loss: '$1.23B',
+    desc: 'Fake alerts claim your computer is hacked. "Support agents" access your device remotely and redirect funds.',
+    reportItems: [
+      'Wallet address funds were sent to',
+      'Company impersonated (Microsoft, Apple…)',
+      'Phone number or pop-up URL used',
+      'Remote access software installed (if any)',
+      'Amount lost and date'
+    ]
+  },
+  {
+    icon: '🔒', name: 'Ransomware', loss: '$17M',
+    desc: 'Malware locks your computer or files, demanding crypto payment to restore access. Primarily targets businesses.',
+    reportItems: [
+      'Ransom wallet address from demand note',
+      'Ransomware variant name if shown',
+      'How malware entered (email, link, USB…)',
+      'Ransom amount demanded and paid',
+      'Any contact email left by attacker'
+    ]
+  },
+  {
+    icon: '📸', name: 'Sextortion', loss: '$37M',
+    desc: 'Scammer threatens to release intimate images unless you pay crypto. Over 75,000 cases in 2025. Never pay.',
+    reportItems: [
+      'Wallet address in the demand message',
+      'Email address or username of scammer',
+      'Platform where contact was made',
+      'Any link or website they shared',
+      'Do NOT share images — text only'
+    ]
+  },
+  {
+    icon: '🔁', name: 'Recovery scams', loss: '$1.4B',
+    desc: 'After losing money, victims are targeted again by fake "recovery" firms charging upfront fees — then vanishing.',
+    reportItems: [
+      'Wallet address the "firm" provided',
+      'Website URL of the fake company',
+      'How they contacted you',
+      'Fees paid and wallet addresses used',
+      'Firm name and agent names claimed'
+    ]
+  },
+  {
+    icon: '🏧', name: 'Crypto ATM fraud', loss: '$389M',
+    desc: 'Victims deposit cash at a crypto ATM directed by a scammer, usually after a fake emergency call.',
+    reportItems: [
+      'Wallet address from ATM QR code receipt',
+      'ATM location or kiosk name',
+      'Phone number that directed you',
+      'Amount deposited and date/time',
+      'Pretext used (IRS, grandchild, etc.)'
+    ]
+  },
+];
+
+document.getElementById('scam-grid').innerHTML = scamTypes.map((s, i) => `
+  <div class="flip-card" id="fc-${i}" onclick="toggleFlip(${i})">
+    <div class="flip-card-inner">
+      <div class="flip-front">
+        <div class="scam-card-icon">${s.icon}</div>
+        <div class="scam-card-name">${s.name}</div>
+        <div class="scam-card-loss">${s.loss} lost in 2025</div>
+        <div class="scam-card-desc">${s.desc}</div>
+        <div class="flip-hint"><span class="flip-hint-arrow">↻</span> Tap to see what to report</div>
+      </div>
+      <div class="flip-back">
+        <div class="back-label">Report checklist</div>
+        <div class="back-items">
+          ${s.reportItems.map(item => `<div class="back-item"><div class="back-item-dot"></div><span>${item}</span></div>`).join('')}
+        </div>
+        <div class="back-close">Tap to flip back</div>
+      </div>
+    </div>
+  </div>
+`).join('');
+
+function toggleFlip(i) {
+  document.getElementById('fc-' + i).classList.toggle('flipped');
+}
+
+const crimeLoss = [
+  { name: 'Investment fraud', val: 8648617756, color: '#071C2C' },
+  { name: 'Business email compromise', val: 3046598558, color: '#084A9B' },
+  { name: 'Tech / customer support scams', val: 2134675818, color: '#1F64F6' },
+  { name: 'Personal data breach', val: 1314923988, color: '#2E7DFF' },
+  { name: 'Romance / confidence fraud', val: 929287469, color: '#4F96FF' },
+  { name: "Gov't impersonation", val: 797943193, color: '#7AB0FF' },
+  { name: 'Non-payment / non-delivery', val: 503373587, color: '#9FC5FF' },
+  { name: 'Employment fraud', val: 362934762, color: '#B9CEE1' },
+  { name: 'Phishing / spoofing', val: 215843126, color: '#CCF168' },
+  { name: 'Identity theft', val: 185832657, color: '#8EB5D4' },
+];
+const crimeCount = [
+  { name: 'Phishing / spoofing', val: 191561, color: '#071C2C' },
+  { name: 'Extortion', val: 89129, color: '#084A9B' },
+  { name: 'Investment fraud', val: 72984, color: '#1F64F6' },
+  { name: 'Personal data breach', val: 67456, color: '#2E7DFF' },
+  { name: 'Non-payment / non-delivery', val: 56478, color: '#4F96FF' },
+  { name: 'Tech / customer support', val: 47794, color: '#7AB0FF' },
+  { name: "Gov't impersonation", val: 32424, color: '#9FC5FF' },
+  { name: 'Identity theft', val: 31675, color: '#B9CEE1' },
+  { name: 'Business email compromise', val: 24768, color: '#CCF168' },
+  { name: 'Employment fraud', val: 24688, color: '#8EB5D4' },
+];
+
+function fmtLoss(v) {
+  if (v >= 1e9) return '$' + (v / 1e9).toFixed(1) + 'B';
+  if (v >= 1e6) return '$' + Math.round(v / 1e6) + 'M';
+  return '$' + v.toLocaleString();
+}
+
+function showCrimes(type, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const data = type === 'loss' ? crimeLoss : crimeCount;
+  const maxVal = data[0].val;
+  document.getElementById('crime-bars').innerHTML = data.map(d => `
+    <div class="bar-row">
+      <div class="bar-label">${d.name}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(d.val / maxVal * 100).toFixed(1)}%; background:${d.color};"></div></div>
+      <div class="bar-val">${type === 'loss' ? fmtLoss(d.val) : d.val.toLocaleString()}</div>
+    </div>
+  `).join('');
+}
+showCrimes('loss', document.querySelector('.tab.active'));
+
+const ageData = [
+  { label: 'Under 20', complaints: 31254, loss: 67102440, topScam: 'Extortion / sextortion', detail: 'Over 5,700 submissions involving minors were referred to NCMEC in 2025. Sextortion is the #1 crime targeting young people. If a minor has been extorted for images, they should tell a trusted adult and report to cybertipline.org — never pay the scammer.' },
+  { label: '20–29', complaints: 112069, loss: 563103982, topScam: 'Phishing & extortion', detail: 'Young adults most often report phishing, extortion, and employment fraud. AI-generated fake job offers are rising rapidly. Investment fraud losses in this group surpassed $163M in 2025.' },
+  { label: '30–39', complaints: 153293, loss: 1742438917, topScam: 'Investment fraud', detail: 'Investment fraud is the dominant threat. Business email compromise targeting wire transfers during home purchases cost this group $23M. Always verify wire instructions by calling your title company directly.' },
+  { label: '40–49', complaints: 167066, loss: 2957773418, topScam: 'Investment fraud', detail: 'The most-targeted age group by complaint count. Investment scams account for $1.15B in losses. Tech support scams that drain retirement accounts are also rising sharply.' },
+  { label: '50–59', complaints: 124820, loss: 3676138586, topScam: 'Investment fraud', detail: 'Second highest per-person losses. People approaching retirement are heavily targeted by crypto investment scams promising to "grow your nest egg." Average loss in this group: $29,451.' },
+  { label: '60+', complaints: 201266, loss: 7748911371, topScam: 'Investment & tech scams', detail: 'The most impacted group. $4.43B lost to crypto specifically. 12,444 people each lost over $100K. FBI Operation Level Up intervened with 38 individuals considering suicide following their losses. Average loss: $38,500.' },
+];
+
+document.getElementById('age-grid').innerHTML = ageData.map((a, i) => `
+  <div class="age-cell" id="age-${i}" onclick="selectAge(${i})">
+    <div class="age-cell-label">${a.label}</div>
+    <div class="age-cell-val">${(a.complaints / 1000).toFixed(0)}K</div>
+    <div class="age-cell-loss">${a.loss >= 1e9 ? '$' + (a.loss / 1e9).toFixed(1) + 'B' : '$' + Math.round(a.loss / 1e6) + 'M'}</div>
+  </div>
+`).join('');
+
+function selectAge(i) {
+  document.querySelectorAll('.age-cell').forEach(c => c.classList.remove('active-age'));
+  document.getElementById('age-' + i).classList.add('active-age');
+  const a = ageData[i];
+  document.getElementById('age-info-title').textContent = a.label + ' — top scam: ' + a.topScam;
+  document.getElementById('age-info-text').textContent = a.detail;
+}
+
+const cryptoCtx = document.getElementById('cryptoAgeChart').getContext('2d');
+new Chart(cryptoCtx, {
+  type: 'bar',
+  data: {
+    labels: ['Under 20', '20–29', '30–39', '40–49', '50–59', '60+'],
+    datasets: [{
+      label: 'Crypto losses ($B)',
+      data: [0.027, 0.289, 0.862, 1.553, 2.139, 4.432],
+      backgroundColor: ['#B9CEE1', '#8EB5D4', '#4F96FF', '#2E7DFF', '#084A9B', '#071C2C'],
+      borderRadius: 5,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => '$' + ctx.parsed.y.toFixed(2) + 'B' } }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#6B7280' } },
+      y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 10 }, color: '#6B7280', callback: v => '$' + v + 'B' } }
+    }
+  }
+});
+</script>
+</body>
+</html>
